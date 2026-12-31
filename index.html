@@ -102,13 +102,19 @@ body:not([data-scr=fight]):not([data-scr=over]) :is(.combo,#say,#sup){display:no
 #keys{position:absolute;inset:var(--ch) 0 0;padding:24px;display:none;text-align:center;font-weight:900;border-top:2px solid var(--gold);background:var(--night)}.port[data-scr=fight]:not(.touch) #keys{display:block}
 
 /* 連線 */
-.box,#s-over,#s-help,#s-net{background:rgba(4,7,12,.66);place-items:center;overflow:auto;padding:14px calc(14px + var(--sr)) calc(14px + var(--sb)) calc(14px + var(--sl));z-index:5}.box{position:absolute;inset:0;display:none}.box.on,#s-over.on,#s-help.on,#s-net.on{display:grid}
+.box,#s-over,#s-help,#s-net,#s-board{background:rgba(4,7,12,.66);place-items:center;overflow:auto;padding:14px calc(14px + var(--sr)) calc(14px + var(--sb)) calc(14px + var(--sl));z-index:5}.box{position:absolute;inset:0;display:none}.box.on,#s-over.on,#s-help.on,#s-net.on,#s-board.on{display:grid}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px 26px}.two>div{display:grid;gap:8px;align-content:start}
 #code{width:100%;height:56px;border:1px solid var(--line);border-radius:6px;background:#05080e;font:900 26px/1 var(--body);letter-spacing:.18em;text-align:center;text-transform:uppercase;color:#fff;user-select:text;-webkit-user-select:text}#code::placeholder{color:#7f8ea1}
 #roomcode{font:400 clamp(54px,16vh,92px)/1 var(--show);letter-spacing:.1em;color:#ffd25e;user-select:text;-webkit-user-select:text}
 #netmsg{font-weight:900;min-height:1.5em}#netmsg.bad{color:#ff8c70}
 #lag{position:absolute;right:calc(12px + var(--sr));top:calc(76px + var(--st));background:rgba(5,8,14,.6);font-size:13px;padding:1px 8px;display:none}#lag.on{display:block}
 #wait{position:absolute;left:50%;top:calc(var(--ch)*.5);transform:translateX(-50%);background:var(--glass);border:1px solid var(--gold);padding:10px 18px;font-weight:900;display:none;white-space:nowrap;z-index:2}#wait.on{display:block}
+
+/* 排行榜 */
+#bd-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px}#bd-form p{grid-column:1/-1;font-size:14px;color:var(--mist)}
+.field{height:48px;border:1px solid var(--line);border-radius:6px;background:#05080e;padding:0 14px;font:900 18px/1 var(--body);color:#fff;user-select:text;-webkit-user-select:text}.field::placeholder{color:#7f8ea1}
+#bdmsg:empty,#ov-b:empty{display:none}#bdmsg{font-weight:900}#bdmsg.bad{color:#ff8c70}#ov-b{font-weight:900;color:#ffc27a}
+#bd-table{max-height:44vh;overflow-y:auto}#bd-table th{position:sticky;top:0;background:#1b2536}#bd-table td{font-variant-numeric:tabular-nums}#bd-list td:nth-child(4){font-weight:900;color:#ffd25e}#bd-list .me td{background:rgba(255,160,40,.2)}
 
 /* 對話框 */
 .card{background:linear-gradient(180deg,rgba(32,43,62,.95),rgba(9,13,20,.97));border:1px solid rgba(255,255,255,.28);border-top:3px solid var(--gold);border-radius:8px;padding:20px 24px;width:min(100%,640px);display:grid;gap:14px;box-shadow:0 18px 60px rgba(0,0,0,.6)}
@@ -138,7 +144,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px
   <div id="shade"></div>
   <div id="menu"><h1>廟埕爭霸</h1>
    <div id="modes"><button class="btn" data-mode="arc" data-first>闖關賽</button><button class="btn" data-mode="cpu">對戰電腦</button><button class="btn" data-mode="two">雙人對戰<em>需接鍵盤或手把</em></button><button class="btn" data-mode="net">連線對戰</button><button class="btn" data-mode="train">練習場</button>
-    <div id="sub"><button class="btn" id="bHelp">操作說明</button><button class="btn mute">關閉聲音</button><button class="btn" id="bFull">全螢幕</button></div></div></div>
+    <div id="sub"><button class="btn" id="bBoard">排行榜</button><button class="btn" id="bHelp">操作說明</button><button class="btn mute">關閉聲音</button><button class="btn" id="bFull">全螢幕</button></div></div></div>
  </section>
 
  <section class="screen" id="s-pick">
@@ -158,7 +164,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px
  </section>
  <div id="pad"><div id="tips"></div><div id="stick"><svg viewBox="0 0 100 100"><path d="M50 7l8 11H42zM50 93l8-11H42zM7 50l11-8v16zM93 50l-11-8v16z"/></svg><div id="knob"></div></div><div id="btns"><button data-b="th"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="11.5" r="2" stroke="none"/><path class="n" d="M12 15v3l-3 4M12 18l3 4M12 15L7 9M12 15l5-6M4 6h14"/><circle cx="21" cy="5" r="1.8" stroke="none"/></svg>摔</button><button data-b="sp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.2 5.6L19 3l-1 5.6 5.6.4-4.4 3.4 3.8 4-5.6-.4.6 6-4.6-4L10 23l-1.2-5.8L3 19.6l2.2-5.2L.6 12l5-2L3.4 4.6l5.4 2z"/></svg>必殺</button><button data-b="su"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1L4 13.5h6L8 23l12-13.5h-7z"/></svg>奧義</button><button data-b="lp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="4.5" r="2.3" stroke="none"/><path class="n" d="M8 9l-1 6M8 9l12-1M8 9l-4 3 3 1M7 15l-4 6M7 15l5 2v4"/><circle cx="20.5" cy="8" r="1.6" stroke="none"/></svg>輕拳</button><button data-b="hp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e9b184" d="M4 9.5C4 7.6 5 7 6.2 7S8.300 7.600 8.300 8.200 9 5.600 10.600 5.600s2 1.200 2 1.900c.2-.9.9-1.600 2-1.600s2.100.8 2.100 1.900c.3-.6.9-.9 1.700-.9 1.300 0 2 .9 2 2.300v5.300c0 4-2.600 6.500-6.900 6.500H11c-4.300 0-7-2.600-7-6.500z"/><path fill="#f6c89c" d="M4 12.500c0-1.200 1-1.800 2.200-1.800h7.300c1.400 0 2.100.8 2.100 1.800s-.7 1.900-2.100 1.900H10.500c0 1.600-1.200 2.800-3 2.800"/><path class="n" d="M8.300 8v2.700M12.600 7.500v3.200M16.700 8v4.500"/></svg>重拳</button><button data-b="k"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.3" stroke="none"/><path class="n" d="M6 10l3 5M9 15L21 5M9 15l-1 7M6 10l-3 4M6 10l5 0"/></svg>踢</button></div></div>
 
- <section class="screen" id="s-over"><div class="card"><h2 id="ov-t"></h2><p id="ov-s"></p><div class="row"><button class="btn go" id="bNext" data-first></button><button class="btn" id="bPick2">換角色</button><button class="btn" id="bQuit2" data-back>回首頁</button></div></div></section>
+ <section class="screen" id="s-over"><div class="card"><h2 id="ov-t"></h2><p id="ov-s"></p><p id="ov-b"></p><div class="row"><button class="btn go" id="bNext" data-first></button><button class="btn" id="bRank" hidden>登上排行榜</button><button class="btn" id="bPick2">換角色</button><button class="btn" id="bQuit2" data-back>回首頁</button></div></div></section>
 
  <section class="screen" id="s-net"><div class="card">
   <h2>連線對戰</h2>
@@ -168,6 +174,14 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px
   <div id="net-room" hidden><p>把代碼或邀請連結傳給朋友，這個畫面先不要關。</p><div id="roomcode"></div><div class="row"><button class="btn go" id="bCopy">複製邀請連結</button><button class="btn" id="bCopy2">複製代碼</button></div></div>
   <p id="netmsg" aria-live="polite"></p>
   <div class="row"><button class="btn" id="bNetBack" data-back>回首頁</button></div></div></section>
+
+ <section class="screen" id="s-board"><div class="card">
+  <h2>連擊排行榜</h2>
+  <p id="bd-best"></p>
+  <div id="bd-form"><input id="bd-name" class="field" maxlength="8" autocomplete="off" spellcheck="false" aria-label="排行榜上的名字" placeholder="你的名字"><button class="btn go" id="bRankGo">登上排行榜</button><p>名字所有玩家都看得到，送出後不能改。</p></div>
+  <p id="bdmsg" aria-live="polite"></p>
+  <div id="bd-table"><table><thead><tr><th>名次</th><th>玩家</th><th>角色</th><th>連擊</th><th>傷害</th></tr></thead><tbody id="bd-list"></tbody></table></div>
+  <div class="row"><button class="btn" id="bBoardBack" data-back data-first>返回</button></div></div></section>
 
  <section class="screen" id="s-help"><div class="card">
   <h2>操作說明</h2>
@@ -1016,6 +1030,46 @@ function music(){if(!AC||AC.state!=='running')return;if(nextT<AC.currentTime-.5)
   const b=NOTE(BASS[s>>3]-24);if(q%4!==1)tone('triangle',b,b,.12,.75,t,mGain);const n=LEAD[s];if(n!=null&&(stepN>>6)%4!==3){const f=NOTE(n+(((stepN>>6)%2)?12:0));tone('square',f*.985,f,.19,.17,t,mGain);tone('sawtooth',f*2.005,f*2,.13,.06,t,mGain)}}
   stepN++;nextT+=sp}}
 
+/* ===== 線上排行榜：依單次最高連擊排名，同連擊比傷害 =====
+   Firestore 的 fightScores/{玩家碼}-{分數}，只能新增，不能改或刪。分數＝連擊×10000＋傷害。
+   闖關、對戰電腦、連線對戰列入；練習場和同機雙人不列入，因為對手可以站著不動。 */
+const BD={cur:0,hero:'huo',back:'title',busy:false};
+const bdOn=()=>!!window.FIREBASE_CONFIG&&/^http/.test(location.protocol);
+const bdCounts=()=>G.mode==='arc'||G.mode==='cpu'||G.mode==='net';
+const bdMe=()=>G.fs[G.mode==='net'?NET.me:0];
+const bdPid=()=>{let p=store.get('pid','');if(!/^[a-f0-9]{16}$/.test(p)){p=[...crypto.getRandomValues(new Uint8Array(8))].map(v=>v.toString(16).padStart(2,'0')).join('');store.set('pid',p)}return p};
+const bdName=s=>[...String(s).replace(/[\p{C}\p{Z}]+/gu,' ').trim()].slice(0,8).join('');
+const bdBest=()=>store.get('best',null);
+function bdHit(f,n,d){if(!bdCounts()||f!==bdMe()||n<2)return;const s=Math.min(n,99)*10000+Math.min(d,9999);if(s>BD.cur){BD.cur=s;BD.hero=f.id}}
+function bdOver(){
+ const e=$('#ov-b'),b=$('#bRank');b.hidden=true;e.textContent='';if(!bdCounts())return;
+ const n=BD.cur/10000|0,o=bdBest(),fresh=BD.cur>(o?.score||0);if(!n)return;
+ if(!fresh){e.textContent=`本場最高 ${n} 連擊，你的紀錄是 ${o.score/10000|0} 連擊。`;return}
+ store.set('best',{score:BD.cur,hero:BD.hero,sent:false});e.textContent=`本場最高 ${n} 連擊，刷新你的紀錄。`;if(!bdOn())return;
+ if(store.get('name',''))bdSend().then(()=>{e.textContent=`本場最高 ${n} 連擊，新紀錄已登上排行榜。`},()=>{b.hidden=false});else b.hidden=false}
+async function bdReq(path,body){let r;try{r=await fetch(fsBase()+path,{method:'POST',cache:'no-store',body:JSON.stringify(body)})}catch(e){throw Error('網路不通，請檢查網路後再試一次。')}
+ if(r.ok)return r.json();const e=Error(r.status===403?'排行榜還沒有開通。':r.status===429?'排行榜今天的用量滿了，請明天再試。':'排行榜暫時沒有回應，請再試一次。');e.code=r.status;throw e}
+async function bdSend(){const b=bdBest(),name=bdName(store.get('name',''));if(!b||b.sent||!name)return;
+ const doc=`projects/${window.FIREBASE_CONFIG.projectId}/databases/(default)/documents/fightScores/${bdPid()}-${b.score}`;
+ try{await bdReq(':commit',{writes:[{update:{name:doc,fields:{name:{stringValue:name},hero:{stringValue:b.hero},score:{integerValue:String(b.score)}}},currentDocument:{exists:false},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]})}catch(e){if(e.code!==409)throw e}
+ const now=bdBest();if(now.score===b.score)store.set('best',{...now,sent:true})}
+async function bdLoad(){const d=await bdReq(':runQuery',{structuredQuery:{from:[{collectionId:'fightScores'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:100}}),seen={},L=[];
+ for(const{document:x}of d){if(!x)continue;const pid=x.name.split('/').pop().split('-')[0];if(seen[pid])continue;seen[pid]=1;const f=x.fields;L.push({pid,name:bdName(f.name.stringValue),hero:CH[f.hero.stringValue]?.name||'',s:+f.score.integerValue})}return L}
+const bmsg=(t,bad)=>{const e=$('#bdmsg');e.textContent=t;e.className=bad?'bad':''};
+function bdMine(){const b=bdBest(),on=bdOn();$('#bd-best').textContent=b?`你的最高紀錄：${b.score/10000|0} 連擊，傷害 ${b.score%10000}`:'你還沒有紀錄。去闖關、對戰電腦或連線對戰，打出 2 連擊以上就會記錄。';$('#bd-form').hidden=!on||!b||b.sent}
+function bdDraw(L){const t=$('#bd-list');t.textContent='';const me=store.get('pid','');
+ const row=(r,i)=>{const tr=document.createElement('tr');if(r.pid===me)tr.className='me';for(const v of[i+1,r.name,r.hero,(r.s/10000|0)+' 連擊',r.s%10000]){const td=document.createElement('td');td.textContent=v;tr.append(td)}t.append(tr)};
+ L.slice(0,20).forEach(row);const i=L.findIndex(r=>r.pid===me);if(i>=20)row(L[i],i);$('#bd-table').hidden=!L.length}
+async function openBoard(from){BD.back=from==='over'?'over':'title';$('#bd-name').value=store.get('name','');bdMine();$('#bd-table').hidden=true;show('board');
+ if(!bdOn())return bmsg('這個版本只記錄你自己的成績。請到遊戲網站看線上排行榜。');
+ bmsg('正在讀取排行榜');try{await bdSend().catch(()=>{});bdMine();const L=await bdLoad();bdDraw(L);bmsg(L.length?'':'還沒有人上榜，你可以當第一個。')}catch(e){bmsg(e.message,1)}}
+async function bdSubmit(){if(BD.busy)return;const n=bdName($('#bd-name').value);if(!n){bmsg('請先填名字，最多 8 個字。',1);$('#bd-name').focus();return}
+ BD.busy=true;$('#bRankGo').disabled=true;store.set('name',n);bmsg('正在送出');
+ try{await bdSend();bdMine();$('#bRank').hidden=true;const L=await bdLoad();bdDraw(L);const i=L.findIndex(r=>r.pid===bdPid());bmsg(i<0?'紀錄已送出，還沒進前 100 名。':`紀錄已送出，你是第 ${i+1} 名。`)}catch(e){bmsg(e.message,1)}
+ BD.busy=false;$('#bRankGo').disabled=false}
+function bdClose(){if(BD.back==='over'&&G.phase==='over')show('over');else title()}
+function bindBoard(){press('#bBoard',()=>openBoard('title'));press('#bRank',()=>openBoard('over'));press('#bRankGo',bdSubmit);press('#bBoardBack',bdClose);$('#bd-name').addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Enter')bdSubmit();if(e.key==='Escape')bdClose()})}
+
 /* ===== 連線對戰 =====
    配對：Firestore 的 fightRooms/{代碼} 只用來交換一次連線資訊，連上後就刪除。
    對戰：兩台電腦用 WebRTC 直接傳按鍵，各自跑同一套戰鬥計算（同步推進，按鍵延後 d 格生效）。 */
@@ -1197,6 +1251,7 @@ function begin(){
  if(pick.mode==='arc'){pick.list=IDS.filter(i=>i!==pick.p1&&i!=='jiang').sort(()=>rnd()-.5);pick.list.push(pick.p1==='jiang'?'huo':'jiang');if(pick.p1==='jiang')pick.list=['lan','niu','yun','huo'];pick.arc=0;return vsMatch(pick.p1,pick.list[0])}
  vsMatch(pick.p1,pick.p2)}
 function vsMatch(a,b){
+ BD.cur=0;
  const m=pick.mode;G.mode=m;G.demo=false;G.quiet=false;G.stage=m==='arc'?pick.arc%3:pick.stage<0?rnd(3)|0:pick.stage;G.round=1;G.lvl=pick.lvl;
  const lv=m==='arc'?clamp(pick.lvl+(pick.arc>=2?1:0),0,2):pick.lvl;
  G.fs=[mkFighter(a,0,1,0),mkFighter(b,0,-1,a===b,m==='cpu'||m==='arc'?lv+1:0)];if(m==='train'){G.fs[1].dummy=1;G.dummy??='stand'}
@@ -1211,7 +1266,7 @@ Object.assign(G.on,{
  round(n){if(G.demo)return;say(n>=3?'決勝回合':'第'+'一二'[n-1]+'回合',950)},go(){if(!G.demo){say('開打',650,'big');sfx('go')}},
  ko(f,o){if(!G.demo)say(f.hp>=f.c.hp?'完美勝利':'擊倒',1500,'big red')},timeup(){say('時間到',1300,'big')},
  roundwin(w){if(!G.demo)say(w?w.c.name+'勝':'平手',1300)},
- combo(f,n,d){if(G.demo||n<2)return;const i=G.fs.indexOf(f)+1,e=$('#c'+i);e.innerHTML=`<b>${n}</b>連擊<small>${d} 傷害</small>`;e.className='combo on';void e.offsetWidth;e.classList.add('pop');clearTimeout(cmT[i]);cmT[i]=setTimeout(()=>e.className='combo',1200)},
+ combo(f,n,d){if(G.demo||n<2)return;bdHit(f,n,d);const i=G.fs.indexOf(f)+1,e=$('#c'+i);e.innerHTML=`<b>${n}</b>連擊<small>${d} 傷害</small>`;e.className='combo on';void e.offsetWidth;e.classList.add('pop');clearTimeout(cmT[i]);cmT[i]=setTimeout(()=>e.className='combo',1200)},
  super(f,m){if(G.demo)return;const e=$('#sup');e.innerHTML=`<span>${m.n}</span>`;e.className=f===G.fs[0]?'on l':'on r';e.style.setProperty('--c',f.c.fx);setTimeout(()=>e.className='',900)},
  msg(t){if(!G.demo)say(t,600,'sm')},demo(){demo()},
  over(w){musicOn=false;const me=G.fs[0],m=pick.mode,win=w===me;const nx=$('#bNext');nx.disabled=false;
@@ -1220,7 +1275,7 @@ Object.assign(G.on,{
    else{$('#ov-t').textContent=w?'落敗':'平手';$('#ov-s').textContent=w?`${w.c.name}：「${w.c.say}」`:'兩人同時倒下，再打一次分勝負。';nx.textContent='重打這一場';nx.onclick=()=>vsMatch(pick.p1,pick.list[pick.arc])}}
   else if(m==='net'){const mine=w===G.fs[NET.me];$('#ov-t').textContent=w?(mine?'獲勝':'落敗'):'平手';$('#ov-s').textContent=w?`${w.c.name}：「${w.c.say}」`:'兩人勢均力敵，不如再來一場。';nx.textContent=NET.oAgain?'接受再戰':'再打一場';nx.onclick=netAgain}
   else{$('#ov-t').textContent=w?(m==='two'?`玩家${w===me?'一':'二'}獲勝`:win?'獲勝':'落敗'):'平手';$('#ov-s').textContent=w?`${w.c.name}：「${w.c.say}」`:'兩人勢均力敵，不如再來一場。';nx.textContent='再打一場';nx.onclick=()=>vsMatch(pick.p1,pick.p2)}
-  sfx('ok');show('over')}
+  bdOver();sfx('ok');show('over')}
 });
 function pause(v,quiet){const nt=G.mode==='net';G.paused=v&&!nt;$('#pausebox h2').textContent=nt?'選單':'暫停';$('#bAgain').style.display=$('#bPick').style.display=nt?'none':'';$('#pausebox').classList.toggle('on',v);if(v){clearKeys();fillMoves();if(!quiet&&!touchMode)$('#bGo').focus()}}
 function fillMoves(){const c=G.fs[G.mode==='net'?NET.me:0].c;$('#pmoves').innerHTML=moveList(c)}
@@ -1239,7 +1294,7 @@ function boot(){
  const mu=()=>$$('.mute').forEach(b=>{b.textContent=muted?'開啟聲音':'關閉聲音'});$$('.mute').forEach(b=>b.onclick=()=>{setMute(!muted);store.set('mute',muted);mu()});mu();
  const fsb=$('#bFull');if(!document.documentElement.requestFullscreen)fsb.style.display='none';else fsb.onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{fsb.style.display='none'})};
  const D=[['stand','站著'],['crouch','蹲著'],['jump','跳躍'],['block','防禦']];press('#bDummy',()=>{const i=(D.findIndex(d=>d[0]===(G.dummy||'stand'))+1)%4;G.dummy=D[i][0];$('#bDummy b').textContent=D[i][1]});
- bindNet();bindPad();title();netInvite();init3D().then(()=>{if(R3.ready){$$('#roster button').forEach(b=>portrait(b.firstChild,b.dataset.id,0))}}).catch(()=>{}).finally(()=>$('#load').classList.add('off'));
+ bindNet();bindBoard();bindPad();title();netInvite();init3D().then(()=>{if(R3.ready){$$('#roster button').forEach(b=>portrait(b.firstChild,b.dataset.id,0))}}).catch(()=>{}).finally(()=>$('#load').classList.add('off'));
  let last=performance.now(),acc=0;const loop=now=>{requestAnimationFrame(loop);perfTick(now-last);let dt=Math.min(now-last,100);last=now;if(NET.run&&!window.__stop)netLoop(dt);else if(!G.paused&&!window.__stop){acc+=dt;let n=0;while(acc>=16.6&&n<5){
    if(G.phase==='pick'||G.phase==='over'){G.tick++;for(const f of G.fs){if(G.phase==='over'&&f.st==='win'||G.phase==='pick')f.t++;animate(f);cloth(f)}fxStep()}else step();acc-=16.667;n++}if(n>=5)acc=0}
   render();hudTick()};requestAnimationFrame(loop);

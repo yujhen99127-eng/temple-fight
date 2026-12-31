@@ -27,5 +27,21 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer'])
         && request.resource.data.answer is string && request.resource.data.answer.size() < 10000;
     }
+
+    // 廟埕爭霸的連擊排行榜：不需登入，每筆紀錄只能新增，不能修改或刪除
+    match /fightScores/{id} {
+      function ok() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['name', 'hero', 'score', 'at']) && d.keys().hasAll(['name', 'hero', 'score', 'at'])
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 16
+          && d.hero in ['huo', 'lan', 'niu', 'yun', 'jiang']
+          && d.score is int && d.score >= 20000 && d.score < 1000000
+          && id.matches('^[a-f0-9]{16}-[0-9]{5,6}$') && id.split('-')[1] == string(d.score)
+          && d.at == request.time;
+      }
+      allow get: if true;
+      allow list: if request.query.limit <= 100;
+      allow create: if ok();
+    }
   }
 }
