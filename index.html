@@ -964,8 +964,8 @@ function floorTex(n){if(floorC[n])return floorC[n];const i=IM.floor;if(!i.comple
 let SNOW=null;
 function drawStage(g,VW){
  const s=STAGES[G.stage],d=G.cam-MID,cx=G.cam,im=IM[s.img];g.fillStyle='#5f7f9f';g.fillRect(cx-VW,-300,VW*2,H+600);
- if(im.complete&&im.naturalWidth)g.drawImage(im,cx-LW/2-d*s.par,0,LW,im.naturalHeight/im.naturalWidth*LW);
- const f=floorTex(G.stage);if(f){const W=f.width/1.5,h=f.height,rows=4;for(let y=0;y<h;y+=rows){const yy=434+y/1.5,p=1+(yy-FLOOR)*.0062,hh=Math.min(rows,h-y);if(y<56)g.globalAlpha=(y+rows)/60;g.drawImage(f,0,y,f.width,hh,cx-W/2-d*p,yy,W,hh/1.5+.6);g.globalAlpha=1}}
+ if(im.complete&&im.naturalWidth)g.drawImage(im,cx-LW/2-d*s.par,0,LW,im.naturalHeight/im.naturalWidth*LW*(G.stage?1.07:1));
+ const f=floorTex(G.stage);if(f){const W=f.width/1.5,h=f.height,rows=4,y0=G.stage?40:0;for(let y=y0;y<h;y+=rows){const yy=434+y/1.5,p=1+(yy-FLOOR)*.0062,hh=Math.min(rows,h-y);if(y-y0<24+(y0?0:32))g.globalAlpha=(y-y0+rows)/(y0?28:60);g.drawImage(f,0,y,f.width,hh,cx-W/2-d*p,yy,W,hh/1.5+.6);g.globalAlpha=1}}
  const v=g.createLinearGradient(0,430,0,H);v.addColorStop(0,'rgba(10,12,20,0)');v.addColorStop(1,'rgba(10,12,20,.42)');g.fillStyle=v;g.fillRect(cx-VW,430,VW*2,H-430);
  // 雪花、火星飄過
  if(!calm){SNOW??=Array.from({length:70},()=>[rnd(1600),rnd(540),rnd(.4,1.6),rnd(6.28)]);const sn=G.stage===0;g.save();if(!sn)g.globalCompositeOperation='lighter';g.fillStyle=sn?'#fff':'#ff9a3c';for(const[x,y,z,a]of SNOW){if(!sn&&z<1)continue;const T=G.tick,X=((x+(sn?-T*z*.9:T*z*.35)+Math.sin(T*.02+a)*14-d*z*.8)%1600+1600)%1600-800+cx,Y=((y+(sn?T*z*.7:-T*z*.5))%540+540)%540;g.globalAlpha=sn?.35+z*.25:.35+.35*Math.sin(T*.1+a);g.beginPath();g.arc(X,Y,z*(sn?1.3:.9),0,7);g.fill()}g.restore()}
@@ -1154,7 +1154,7 @@ addEventListener('keydown',e=>{
  if(e.code==='Escape'){const b=$('.screen.on [data-back]');b&&b.click();return}
  const arrows={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1,KeyS:1,KeyD:1,KeyW:-1,KeyA:-1}[e.code];
  if(arrows){const L=$$('.screen.on button').filter(b=>b.offsetParent);let n=L.indexOf(document.activeElement);n=n<0?0:(n+arrows+L.length)%L.length;L[n]?.focus();e.preventDefault()}
- else if(e.code==='KeyJ'&&document.activeElement?.tagName==='BUTTON'){document.activeElement.click();e.preventDefault()}
+ else if(e.code==='KeyJ'&&document.activeElement?.tagName==='BUTTON'&&performance.now()-shownAt>1200){document.activeElement.click();e.preventDefault()}
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
 const clearKeys=()=>{for(const k in keys)keys[k]=false;for(const k in edge)delete edge[k];touch.x=touch.y=0};
@@ -1176,7 +1176,8 @@ addEventListener('keydown',audioInit,true);
 let scr='title';const store={get(k,d){try{return JSON.parse(localStorage.getItem('templefight.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('templefight.'+k,JSON.stringify(v))}catch(e){}}};
 const pick={mode:'cpu',p1:'huo',p2:'lan',slot:0,stage:0,lvl:store.get('lvl',1),arc:0,list:[]};G.lvl=pick.lvl;muted=store.get('mute',false);
 const LV=['輕鬆','普通','高手'],MODES={arc:'闖關賽',cpu:'對戰電腦',two:'雙人對戰',train:'練習場',net:'連線對戰'};
-function show(n){scr=n;clearKeys();$$('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));document.body.dataset.scr=n;layout();const f=$('#s-'+n+' [data-first]');if(f&&!touchMode)f.focus({preventScroll:true})}
+let shownAt=0;
+function show(n){scr=n;shownAt=performance.now();clearKeys();$$('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));document.body.dataset.scr=n;layout();const f=$('#s-'+n+' [data-first]');if(f&&!touchMode)f.focus({preventScroll:true})}
 function layout(){
  const w=innerWidth,h=innerHeight,port=w/h<1.12;document.body.classList.toggle('port',port);document.body.classList.toggle('touch',touchMode);
  const v=$('#view');let ch=h;if(port)ch=scr==='title'||scr==='pick'?Math.min(w*.74,h*.42):Math.min(w*.82,h*(touchMode?.56:.72));
