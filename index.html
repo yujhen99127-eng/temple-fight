@@ -976,10 +976,11 @@ const IM={};for(const k in IMGS){const i=new Image();i.src=IMGS[k];IM[k]=i}
 const floorC={};
 function floorTex(n){if(floorC[n])return floorC[n];const i=IM.floor;if(!i.complete||!i.naturalWidth)return null;const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const g=c.getContext('2d');g.drawImage(i,0,0);const m=STAGES[n].mul;if(m){g.globalCompositeOperation='multiply';g.fillStyle=m;g.fillRect(0,0,c.width,c.height)}return floorC[n]=c}
 let SNOW=null;
-function drawStage(g,VW){
+function drawStage(g,VW,ext,topY){
  const s=STAGES[G.stage],d=G.cam-MID,cx=G.cam,im=IM[s.img];g.fillStyle='#5f7f9f';g.fillRect(cx-VW,-300,VW*2,H+600);
- if(im.complete&&im.naturalWidth)g.drawImage(im,cx-LW/2-d*s.par,0,LW,im.naturalHeight/im.naturalWidth*LW*(G.stage?1.07:1));
- const f=floorTex(G.stage);if(f){const W=f.width/1.5,h=f.height,rows=4,y0=G.stage?40:0;for(let y=y0;y<h;y+=rows){const yy=434+y/1.5,p=1+(yy-FLOOR)*.0062,hh=Math.min(rows,h-y);if(y-y0<24+(y0?0:32))g.globalAlpha=(y-y0+rows)/(y0?28:60);g.drawImage(f,0,y,f.width,hh,cx-W/2-d*p,yy,W,hh/1.5+.6);g.globalAlpha=1}}
+ // 背景圖一定蓋滿看得到的範圍：很寬的螢幕或鏡頭拉遠時，以地平線為準放大
+ if(im.complete&&im.naturalWidth){const k0=im.naturalHeight/im.naturalWidth*LW*(G.stage?1.07:1),q=Math.max(1,(ext+Math.abs(d*s.par)+4)/(LW/2),(k0-topY)/k0);g.drawImage(im,cx-LW/2*q-d*s.par,k0*(1-q),LW*q,k0*q)}
+ const f=floorTex(G.stage);if(f){const W=f.width/1.5,h=f.height,rows=4,y0=G.stage?40:0;for(let y=y0;y<h;y+=rows){const yy=434+y/1.5,p=1+(yy-FLOOR)*.0062,hh=Math.min(rows,h-y);if(y-y0<24+(y0?0:32))g.globalAlpha=(y-y0+rows)/(y0?28:60);g.drawImage(f,0,y,f.width,hh,cx-W/2-d*p,yy,W,y+rows>=h?60:hh/1.5+.6);g.globalAlpha=1}}
  const v=g.createLinearGradient(0,430,0,H);v.addColorStop(0,'rgba(10,12,20,0)');v.addColorStop(1,'rgba(10,12,20,.42)');g.fillStyle=v;g.fillRect(cx-VW,430,VW*2,H-430);
  // 雪花、火星飄過
  if(!calm){SNOW??=Array.from({length:70},()=>[rnd(1600),rnd(540),rnd(.4,1.6),rnd(6.28)]);const sn=G.stage===0;g.save();if(!sn)g.globalCompositeOperation='lighter';g.fillStyle=sn?'#fff':'#ff9a3c';for(const[x,y,z,a]of SNOW){if(!sn&&z<1)continue;const T=G.tick,X=((x+(sn?-T*z*.9:T*z*.35)+Math.sin(T*.02+a)*14-d*z*.8)%1600+1600)%1600-800+cx,Y=((y+(sn?T*z*.7:-T*z*.5))%540+540)%540;g.globalAlpha=sn?.35+z*.25:.35+.35*Math.sin(T*.1+a);g.beginPath();g.arc(X,Y,z*(sn?1.3:.9),0,7);g.fill()}g.restore()}
@@ -988,15 +989,18 @@ function drawStage(g,VW){
 let cv,cx2,VW=960;
 function render(){
  const g=cx2,W=cv.width,sc=cv.height/H;VW=W/sc;
- const lim2=(c,h)=>h*2>=LW?MID:clamp(c,40+h*.55,STAGE-40-h*.55);const half=VW/2,lim=c=>VW>=STAGE?MID:clamp(c,half,STAGE-half),keep=G.cam;G.cam=lim(G.cam);
+ const half=VW/2,keep=G.cam;
  const fz=G.freeze>0&&G.superBy,ko=G.phase==='ko'&&G.zoomOn;const F0=G.fs,sep=F0.length>1&&scr!=='pick'?Math.min(Math.abs(F0[0].x-F0[1].x),700):250,top=Math.max(...F0.map(f=>f.y));
- const base=G.shift?1.42:clamp(Math.min(VW/(sep+(VW<760?250:330)),500/(280+top)),1,scr==='pick'?1.3:1.75),zt=calm?base:fz?base*1.22:ko?base*1.1:base;G.zoomT=zt;G.zoom=lerp(G.zoom,zt,fz||ko?.12:.06);
- const tx=fz?G.superBy.x:ko?G.zoomOn.x:G.cam;G.zx=lerp(G.zx??G.cam,fz||ko?tx:G.cam,.16);
+ const base=G.shift?1.42:clamp(Math.min(VW/(sep+(VW<760?250:330)),500/(280+top)),1,scr==='pick'?1.3:1.75),zt=calm?base:fz?base*1.22:ko?base*1.1:base;G.zoomT=zt;G.zoom=lerp(G.zoom,zt,zt<G.zoom?.16:fz||ko?.12:.06);
+ // 兩位角色一定要在畫面裡：距離太遠就把鏡頭拉遠，靠邊時鏡頭跟過去
+ const pad=VW<760?58:88,on=scr==='pick'?F0.filter(f=>Math.abs(f.x-MID)<STAGE/2):F0,hx=on.map(f=>f.P?world(f,joints(f).head)[0]:f.x),lo=Math.min(...on.map(f=>f.x-pad),...hx.map(x=>x-40)),hi=Math.max(...on.map(f=>f.x+pad),...hx.map(x=>x+40));
+ if(!G.shift)G.zoom=Math.min(G.zoom,VW/(hi-lo));
+ const tx=fz?G.superBy.x:ko?G.zoomOn.x:keep;G.zx=lerp(G.zx??keep,tx,.16);
  g.setTransform(sc,0,0,sc,0,0);g.fillStyle='#2a0f1e';g.fillRect(0,0,VW,H);
  const z=G.zoom,shx=G.shake?rnd(-G.shake,G.shake):0,shy=G.shake?rnd(-G.shake,G.shake)*.6:0;
- const sx=G.shift*VW,fxx=lim2(G.cam+(G.zx-G.cam)*.6,half/z);
+ const sx=G.shift*VW,h=half/z,edge=(c,m)=>h*2>=STAGE+m*2?MID:clamp(c,h-m,STAGE+m-h);let fxx=edge(keep+(G.zx-keep)*.6,60);if(!G.shift)fxx=clamp(fxx,hi-h,lo+h);G.cam=fxx;G.view=[fxx-h,fxx+h,lo,hi];
  g.translate(half+sx+shx,shy+505-(G.lift||0));g.scale(z,z);g.translate(-fxx,-505);
- const bg=g; if(sx){g.save();g.translate(0,0)}drawStage(bg,VW+Math.abs(sx)*2);if(sx)g.restore();
+ const bg=g; if(sx){g.save();g.translate(0,0)}drawStage(bg,VW+Math.abs(sx)*2,(half+Math.abs(sx)+20)/z,505-(505-(G.lift||0)+8)/z);if(sx)g.restore();
  if(G.freeze>0){g.fillStyle=`rgba(6,8,20,${clamp(G.freeze/14,0,1)*.74})`;g.fillRect(G.cam-VW*1.5,-400,VW*3,H+900);const f=G.superBy;if(f){const k=clamp(G.freeze/14,0,1);glow(g,f.x,FLOOR-110,330,f.c.fx,.55*k);for(let i=0;i<5;i++){const an=rnd(6.28),r=rnd(120,260);bolt(g,f.x,FLOOR-110,f.x+Math.cos(an)*r,FLOOR-110+Math.sin(an)*r*.7,f.c.fx,2.4*k)}}}
  const fs=G.fs.slice().sort((a,b)=>(['atk','seq'].includes(a.st)?1:0)-(['atk','seq'].includes(b.st)?1:0));
  for(const s of G.shots)if(s.type==='pillar')drawShot(g,s);
