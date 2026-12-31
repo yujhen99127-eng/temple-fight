@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>廟埕爭霸</title>
-<meta name="claude:search" content="A 2D one-on-one fighting game in Traditional Chinese, similar to Street Fighter, set at a Taiwanese temple fair. Five original fighters with special moves and supers, three stages, arcade ladder, versus CPU, two-player on one keyboard, online matches by room code and training mode. Plays with keyboard, gamepad or on-screen touch controls. Realistic 3D-rendered fighters on a snowy mountain or temple stage, with lightning and spark effects, gold metal lettering and dark glass panels.">
+<meta name="claude:search" content="A 2D one-on-one fighting game in Traditional Chinese, similar to Street Fighter, set at a Taiwanese temple fair. Five original fighters with special moves and supers, three stages, arcade ladder, versus CPU, online matches by room code and training mode. Plays with keyboard, gamepad or on-screen touch controls. Realistic 3D-rendered fighters on a snowy mountain or temple stage, with lightning and spark effects, gold metal lettering and dark glass panels.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=WDXL+Lubrifont+TC&family=Noto+Sans+TC:wght@500;900&display=swap">
 <style>
@@ -37,7 +37,6 @@ h1{font:400 min(21.5vh,15vw)/1.04 var(--show);writing-mode:vertical-rl;align-sel
 #modes .btn{font:400 clamp(21px,4.1vh,35px)/1.1 var(--show);min-height:clamp(42px,9.2vh,72px);text-align:left;padding-left:20px;border-left:4px solid var(--amber)}
 #modes>.btn:hover,#modes>.btn:focus-visible{background:linear-gradient(90deg,rgba(255,143,31,.75),rgba(255,143,31,.12)),rgba(12,17,26,.8);filter:none}
 #sub{display:flex;gap:8px}#modes #sub .btn{font:900 14px/1.2 var(--body);min-height:44px;flex:1;padding:6px 4px;text-align:center;white-space:nowrap;border-left-width:1px;border-color:rgba(255,255,255,.24);color:var(--mist)}
-#modes em{display:none;font:500 13px/1.2 var(--body);color:#ffcf8a}.touch #modes em{display:inline-block;margin-left:8px}.port.touch #modes em{display:block;margin:2px 0 0}
 .port #shade{inset:calc(var(--ch) - 90px) 0 0;background:linear-gradient(180deg,rgba(12,17,25,0),#0c1119 90px)}
 .port #menu{inset:var(--ch) 0 0 0;flex-direction:column;padding:4px 20px calc(16px + var(--sb));gap:14px;align-items:center;justify-content:space-evenly;overflow-y:auto}
 .port h1{writing-mode:horizontal-tb;font-size:min(22vw,15vh);background-image:var(--metal)}.port #modes{flex:none;width:100%;max-width:460px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.port #modes>.btn{font-size:clamp(22px,7vw,34px);text-align:center;padding:8px;min-height:64px;border-left-width:1px}.port [data-mode=arc],.port #sub{grid-column:1/-1}
@@ -115,7 +114,7 @@ body:not([data-scr=fight]):not([data-scr=over]) :is(.combo,#say,#sup){display:no
 #bd-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px}#bd-form p{grid-column:1/-1;font-size:14px;color:var(--mist)}
 .field{height:48px;border:1px solid var(--line);border-radius:6px;background:#05080e;padding:0 14px;font:900 18px/1 var(--body);color:#fff;user-select:text;-webkit-user-select:text}.field::placeholder{color:#7f8ea1}
 #bdmsg:empty,#ov-b:empty{display:none}#bdmsg{font-weight:900}#bdmsg.bad{color:#ff8c70}#ov-b{font-weight:900;color:#ffc27a}
-#bd-table{max-height:36vh;overflow-y:auto}#bd-table th{position:sticky;top:0;background:#1b2536}#bd-table td{font-variant-numeric:tabular-nums}#bd-list td:nth-child(4){font-weight:900;color:#ffd25e}#bd-list .me td{background:rgba(255,160,40,.2)}
+#bd-table{max-height:36vh;overflow-y:auto}#bd-table th{position:sticky;top:0;background:#1b2536}#bd-table td{font-variant-numeric:tabular-nums}#bd-table.by-combo td:nth-child(4),#bd-table.by-atk td:nth-child(5){font-weight:900;color:#ffd25e}#bd-list .me td{background:rgba(255,160,40,.2)}
 
 /* 對話框 */
 .card{background:linear-gradient(180deg,rgba(32,43,62,.95),rgba(9,13,20,.97));border:1px solid rgba(255,255,255,.28);border-top:3px solid var(--gold);border-radius:8px;padding:20px 24px;width:min(100%,640px);display:grid;gap:14px;box-shadow:0 18px 60px rgba(0,0,0,.6)}
@@ -144,8 +143,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px
  <section class="screen" id="s-title">
   <div id="shade"></div>
   <div id="menu"><h1>廟埕爭霸</h1>
-   <div id="modes"><button class="btn" data-mode="arc" data-first>闖關賽</button><button class="btn" data-mode="cpu">對戰電腦</button><button class="btn" data-mode="two">雙人對戰<em>需接鍵盤或手把</em></button><button class="btn" data-mode="net">連線對戰</button><button class="btn" data-mode="train">練習場</button>
-    <div id="sub"><button class="btn" id="bBoard">排行榜</button><button class="btn" id="bHelp">操作說明</button><button class="btn mute">關閉聲音</button><button class="btn" id="bFull">全螢幕</button></div></div></div>
+   <div id="modes"><button class="btn" data-mode="arc" data-first>闖關賽</button><button class="btn" data-mode="cpu">對戰電腦</button><button class="btn" data-mode="net">連線對戰</button><button class="btn" data-mode="train">練習場</button><button class="btn" id="bBoard">排行榜</button>
+    <div id="sub"><button class="btn" id="bHelp">操作說明</button><button class="btn mute">關閉聲音</button><button class="btn" id="bFull">全螢幕</button></div></div></div>
  </section>
 
  <section class="screen" id="s-pick">
@@ -178,20 +177,19 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px
 
  <section class="screen" id="s-board"><div class="card">
   <h2>排行榜</h2>
-  <div class="row tabs"><button class="btn" id="bd-combo" aria-pressed="true">連擊榜</button><button class="btn" id="bd-atk" aria-pressed="false">攻擊分數榜</button></div>
+  <div class="row tabs"><button class="btn" id="bd-combo" aria-pressed="true">依連擊數</button><button class="btn" id="bd-atk" aria-pressed="false">依攻擊分數</button></div>
   <p id="bd-rule"></p>
   <p id="bd-best"></p>
   <div id="bd-form"><input id="bd-name" class="field" maxlength="8" autocomplete="off" spellcheck="false" aria-label="排行榜上的名字" placeholder="你的名字"><button class="btn go" id="bRankGo">登上排行榜</button><p>名字所有玩家都看得到，送出後不能改。</p></div>
   <p id="bdmsg" aria-live="polite"></p>
-  <div id="bd-table"><table><thead><tr id="bd-head"></tr></thead><tbody id="bd-list"></tbody></table></div>
+  <div id="bd-table"><table><thead><tr><th>名次</th><th>玩家</th><th>角色</th><th>連擊</th><th>攻擊分數</th></tr></thead><tbody id="bd-list"></tbody></table></div>
   <div class="row"><button class="btn" id="bBoardBack" data-back data-first>返回</button></div></div></section>
 
  <section class="screen" id="s-help"><div class="card">
   <h2>操作說明</h2>
-  <table><tr><th></th><th>單人</th><th>雙人：玩家一</th><th>雙人：玩家二</th></tr>
-  <tr><th>移動、跳、蹲</th><td>WASD 或方向鍵</td><td>WASD</td><td>方向鍵</td></tr>
-  <tr><th>輕拳、重拳、踢</th><td>J、K、L</td><td>F、G、H</td><td>J、K、L 或數字鍵 1、2、3</td></tr>
-  <tr><th>摔、必殺、奧義</th><td>U、I、O</td><td>R、T、Y</td><td>U、I、O 或數字鍵 4、5、6</td></tr></table>
+  <table><tr><th>移動、跳、蹲</th><td>WASD 或方向鍵</td></tr>
+  <tr><th>輕拳、重拳、踢</th><td>J、K、L 或數字鍵 1、2、3</td></tr>
+  <tr><th>摔、必殺、奧義</th><td>U、I、O 或數字鍵 4、5、6</td></tr></table>
   <p><b>手機</b>：左邊圓盤移動、往上推是跳、往下推是蹲，右邊六個按鈕出招。直拿橫拿都能玩。</p>
   <p><b>防禦</b>：按住遠離對手的方向。掃腿要蹲著防，跳攻擊要站著防，摔技不能防但可以同時按摔來拆。</p>
   <p><b>必殺</b>：單按、按住前或按住下，各出一招。也可以用搓招：下前＋拳、前下前＋拳、下後＋踢。</p>
@@ -1037,13 +1035,13 @@ function music(){if(!AC||AC.state!=='running')return;if(nextT<AC.currentTime-.5)
   const b=NOTE(BASS[s>>3]-24);if(q%4!==1)tone('triangle',b,b,.12,.75,t,mGain);const n=LEAD[s];if(n!=null&&(stepN>>6)%4!==3){const f=NOTE(n+(((stepN>>6)%2)?12:0));tone('square',f*.985,f,.19,.17,t,mGain);tone('sawtooth',f*2.005,f*2,.13,.06,t,mGain)}}
   stepN++;nextT+=sp}}
 
-/* ===== 線上排行榜：連擊榜、攻擊分數榜 =====
-   連擊榜 fightScores/{玩家碼}-{分數}：分數＝單次最高連擊×10000＋那次連擊的傷害。
-   攻擊分數榜 fightAttack/{玩家碼}-{分數}：單回合內，每一下的傷害×當時的連擊數，全部加起來，取最高的一回合。
-   兩邊都只能新增，不能改或刪。闖關、對戰電腦、連線對戰列入；練習場和同機雙人不列入，因為對手可以站著不動。 */
+/* ===== 線上排行榜：同一個榜，可以依連擊數或攻擊分數排名 =====
+   連擊紀錄 fightScores/{玩家碼}-{分數}：分數＝單次最高連擊×10000＋那次連擊的傷害。
+   攻擊分數 fightAttack/{玩家碼}-{分數}：單回合內，每一下的傷害×當時的連擊數，全部加起來，取最高的一回合。
+   兩邊都只能新增，不能改或刪。闖關、對戰電腦、連線對戰列入；練習場不列入，因為對手站著不動。 */
 const BOARDS={
- combo:{col:'fightScores',key:'best',max:999999,text:s=>`${s/10000|0} 連擊，傷害 ${s%10000}`,none:'你還沒有連擊紀錄。去闖關、對戰電腦或連線對戰，打出 2 連擊以上就會記錄。',head:['連擊','傷害'],cells:s=>[(s/10000|0)+' 連擊',s%10000],rule:'依單次最高連擊排名，連擊相同時比傷害。'},
- atk:{col:'fightAttack',key:'bestAtk',max:99999,text:s=>`攻擊分數 ${s}`,none:'你還沒有攻擊分數。去闖關、對戰電腦或連線對戰打一場就會記錄。',head:['攻擊分數'],cells:s=>[s],rule:'單回合內，每一下的傷害乘上當時的連擊數，加起來就是攻擊分數。'}};
+ combo:{col:'fightScores',key:'best',max:999999,text:s=>`${s/10000|0} 連擊`,rule:'依單次最高連擊數排名，相同時比那次連擊的傷害。'},
+ atk:{col:'fightAttack',key:'bestAtk',max:99999,text:s=>`攻擊分數 ${s}`,rule:'依單回合最高攻擊分數排名。每一下的傷害乘上當時的連擊數，加起來就是攻擊分數。'}};
 const KINDS=Object.keys(BOARDS);
 const BD={cur:{},kind:'combo',back:'title',busy:false,sum:0,last:0,req:0};
 const bdOn=()=>!!window.FIREBASE_CONFIG&&/^http/.test(location.protocol);
@@ -1068,12 +1066,15 @@ async function bdSend(k){const b=bdBest(k),name=bdName(store.get('name',''));if(
  try{await bdReq(':commit',{writes:[{update:{name:doc,fields:{name:{stringValue:name},hero:{stringValue:b.hero},score:{integerValue:String(b.score)}}},currentDocument:{exists:false},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]})}catch(e){if(e.code!==409)throw e}
  const now=bdBest(k);if(now.score===b.score)store.set(BOARDS[k].key,{...now,sent:true})}
 const bdSendAll=async()=>{const R=await Promise.allSettled(KINDS.map(bdSend)),x=R.find(r=>r.status==='rejected');if(x)throw x.reason};
-async function bdLoad(k){const d=await bdReq(':runQuery',{structuredQuery:{from:[{collectionId:BOARDS[k].col}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:100}}),seen={},L=[];
+async function bdFetch(k){const d=await bdReq(':runQuery',{structuredQuery:{from:[{collectionId:BOARDS[k].col}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:100}}),seen={},L=[];
  for(const{document:x}of d){if(!x)continue;const pid=x.name.split('/').pop().split('-')[0];if(seen[pid])continue;seen[pid]=1;const f=x.fields;L.push({pid,name:bdName(f.name.stringValue),hero:CH[f.hero.stringValue]?.name||'',s:+f.score.integerValue})}return L}
+// 主要排序的資料一定要有，另一項只是補充顯示，讀不到就留空
+async function bdLoad(k){const o=KINDS.find(x=>x!==k),[L,M]=await Promise.all([bdFetch(k),bdFetch(o).catch(()=>[])]),by=Object.fromEntries(M.map(r=>[r.pid,r.s]));return L.map(r=>({...r,[k]:r.s,[o]:by[r.pid]}))}
 const bmsg=(t,bad)=>{const e=$('#bdmsg');e.textContent=t;e.className=bad?'bad':''};
-function bdMine(){const k=BD.kind,o=BOARDS[k],b=bdBest(k);for(const x of KINDS)$('#bd-'+x).setAttribute('aria-pressed',x===k);$('#bd-rule').textContent=o.rule;$('#bd-best').textContent=b?'你的最高紀錄：'+o.text(b.score):o.none;$('#bd-form').hidden=!bdOn()||!b||b.sent}
-function bdDraw(L){const t=$('#bd-list'),o=BOARDS[BD.kind];t.textContent='';$('#bd-head').innerHTML=['名次','玩家','角色',...o.head].map(h=>`<th>${h}</th>`).join('');const me=store.get('pid','');
- const row=(r,i)=>{const tr=document.createElement('tr');if(r.pid===me)tr.className='me';for(const v of[i+1,r.name,r.hero,...o.cells(r.s)]){const td=document.createElement('td');td.textContent=v;tr.append(td)}t.append(tr)};
+function bdMine(){const k=BD.kind,b=bdBest(k),A=KINDS.filter(bdBest).map(x=>BOARDS[x].text(bdBest(x).score));for(const x of KINDS)$('#bd-'+x).setAttribute('aria-pressed',x===k);$('#bd-rule').textContent=BOARDS[k].rule;
+ $('#bd-best').textContent=A.length?'你的最高紀錄：'+A.join('，'):'你還沒有紀錄。去闖關、對戰電腦或連線對戰打一場就會記錄。';$('#bd-form').hidden=!bdOn()||!b||b.sent}
+function bdDraw(L){const t=$('#bd-list');t.textContent='';$('#bd-table').className='by-'+BD.kind;const me=store.get('pid','');
+ const row=(r,i)=>{const tr=document.createElement('tr');if(r.pid===me)tr.className='me';for(const v of[i+1,r.name,r.hero,r.combo?(r.combo/10000|0)+' 連擊':'－',r.atk??'－']){const td=document.createElement('td');td.textContent=v;tr.append(td)}t.append(tr)};
  L.slice(0,20).forEach(row);const i=L.findIndex(r=>r.pid===me);if(i>=20)row(L[i],i);$('#bd-table').hidden=!L.length}
 function openBoard(from){BD.back=from==='over'?'over':'title';if(from!=='over')BD.kind='combo';$('#bd-name').value=store.get('name','');show('board');bdShow(BD.kind)}
 // 切換榜時，慢到的舊資料不要蓋掉新的榜
@@ -1206,15 +1207,13 @@ function bindNet(){
 /* ===== 13. 操作：鍵盤、手把、觸控 ===== */
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
 const keys={},edge={},touch={x:0,y:0,on:false};let touchMode=matchMedia('(pointer:coarse)').matches;
-const KEY1={KeyJ:'lp',KeyK:'hp',KeyL:'k',KeyU:'th',KeyI:'sp',KeyO:'su'},KEY2P1={KeyF:'lp',KeyG:'hp',KeyH:'k',KeyR:'th',KeyT:'sp',KeyY:'su'},NUM={Numpad1:'lp',Numpad2:'hp',Numpad3:'k',Numpad4:'th',Numpad5:'sp',Numpad6:'su'};
+const KEY1={KeyJ:'lp',KeyK:'hp',KeyL:'k',KeyU:'th',KeyI:'sp',KeyO:'su'},NUM={Numpad1:'lp',Numpad2:'hp',Numpad3:'k',Numpad4:'th',Numpad5:'sp',Numpad6:'su'};
 const ptap={};
 function pad(i){try{const p=[...navigator.getGamepads?.()||[]].filter(Boolean)[i];if(!p)return null;const b=n=>p.buttons[n]?.pressed;return{x:b(14)||p.axes[0]<-.5?-1:b(15)||p.axes[0]>.5?1:0,y:b(12)||p.axes[1]<-.6?1:b(13)||p.axes[1]>.5?-1:0,b:{lp:b(2),hp:b(3),k:b(0),th:b(4),sp:b(1)||b(5),su:b(7)},start:b(9)}}catch(e){return null}}
 function humanInput(f,local){
  if(G.mode==='net'&&!local){const v=G.netIn[G.fs.indexOf(f)];return{x:v.x,y:v.y,press:{...v.press}}}
- const one=local||f===G.fs[0],two=G.mode==='two',i={x:0,y:0,press:{}},K=c=>keys[c]?1:0;
- const wasd=one,arr=two?!one:one;
- if(wasd){i.x+=K('KeyD')-K('KeyA');i.y+=K('KeyW')-K('KeyS')}if(arr){i.x+=K('ArrowRight')-K('ArrowLeft');i.y+=K('ArrowUp')-K('ArrowDown')}
- const maps=two?(one?[KEY2P1]:[KEY1,NUM]):[KEY1,NUM];for(const m of maps)for(const c in m)if(edge[c]){i.press[m[c]]=true;delete edge[c]}
+ const one=local||f===G.fs[0],i={x:0,y:0,press:{}},K=c=>keys[c]?1:0;
+ if(one){i.x+=K('KeyD')-K('KeyA')+K('ArrowRight')-K('ArrowLeft');i.y+=K('KeyW')-K('KeyS')+K('ArrowUp')-K('ArrowDown');for(const m of[KEY1,NUM])for(const c in m)if(edge[c]){i.press[m[c]]=true;delete edge[c]}}
  if(one){if(touch.x||touch.y){i.x=touch.x;i.y=touch.y}for(const b of BTN)if(ptap[b]){i.press[b]=true;ptap[b]=false}}
  const p=pad(one?0:1);if(p){if(p.x)i.x=p.x;if(p.y)i.y=p.y;f.pb??={};for(const b of BTN){if(p.b[b]&&!f.pb[b])i.press[b]=true;f.pb[b]=p.b[b]}if(p.start&&!f.ps)pause(true);f.ps=p.start}
  i.x=clamp(i.x,-1,1);i.y=clamp(i.y,-1,1);return i}
@@ -1246,7 +1245,7 @@ addEventListener('keydown',audioInit,true);
 /* ===== 14. 畫面流程 ===== */
 let scr='title';const store={get(k,d){try{return JSON.parse(localStorage.getItem('templefight.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('templefight.'+k,JSON.stringify(v))}catch(e){}}};
 const pick={mode:'cpu',p1:'huo',p2:'lan',slot:0,stage:0,lvl:store.get('lvl',1),arc:0,list:[]};G.lvl=pick.lvl;muted=store.get('mute',false);
-const LV=['輕鬆','普通','高手'],MODES={arc:'闖關賽',cpu:'對戰電腦',two:'雙人對戰',train:'練習場',net:'連線對戰'};
+const LV=['輕鬆','普通','高手'],MODES={arc:'闖關賽',cpu:'對戰電腦',train:'練習場',net:'連線對戰'};
 let shownAt=0;
 function show(n){scr=n;shownAt=performance.now();clearKeys();$$('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));document.body.dataset.scr=n;layout();const f=$('#s-'+n+' [data-first]');if(f&&!touchMode)f.focus({preventScroll:true})}
 function layout(){
@@ -1258,7 +1257,7 @@ addEventListener('resize',layout);
 
 function demo(){const p=IDS.slice().sort(()=>rnd()-.5);G.mode='demo';G.demo=true;G.quiet=true;G.stage=(demo.n=(demo.n??-1)+1)%3;G.fs=[mkFighter(p[0],MID-150,1,0,2),mkFighter(p[1],MID+150,-1,0,2)];newRound();G.phase='demo';G.timer=0}
 function title(){netLeave();musicOn=false;demo();pause(false,1);show('title');hud(false)}
-function openPick(mode){$('#bFight').textContent='開打';$('#bFight').disabled=false;$('#sl1 small').textContent='玩家一';pick.mode=mode;pick.slot=0;$('#pk-mode').textContent=MODES[mode];$('#slots').style.display=mode==='arc'?'none':'';$('#sl2 small').textContent=mode==='two'?'玩家二':mode==='train'?'木人樁':'電腦';$('#stagebox').style.display=mode==='arc'?'none':'contents';$('#lvbox').style.display=mode==='two'||mode==='train'||mode==='net'?'none':'contents';preview();show('pick');drawPick()}
+function openPick(mode){$('#bFight').textContent='開打';$('#bFight').disabled=false;$('#sl1 small').textContent='玩家一';pick.mode=mode;pick.slot=0;$('#pk-mode').textContent=MODES[mode];$('#slots').style.display=mode==='arc'?'none':'';$('#sl2 small').textContent=mode==='train'?'木人樁':'電腦';$('#stagebox').style.display=mode==='arc'?'none':'contents';$('#lvbox').style.display=mode==='train'||mode==='net'?'none':'contents';preview();show('pick');drawPick()}
 function preview(){G.mode='pick';G.demo=false;G.quiet=true;if(pick.stage>=0)G.stage=pick.stage;const solo=pick.mode==='arc';G.fs=[mkFighter(pick.p1,MID-(solo?0:125),1,0),mkFighter(pick.p2,MID+(solo?2000:125),-1,pick.p1===pick.p2)];for(const f of G.fs)f.dummy=1;G.shots=[];G.fx=[];G.phase='pick';G.cam=MID;G.zoomOn=null}
 function drawPick(){const cur=pick.slot?pick.p2:pick.p1,c=CH[cur];$$('#roster button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.id===cur);b.classList.toggle('a',b.dataset.id===pick.p1);b.classList.toggle('b',pick.mode!=='arc'&&b.dataset.id===pick.p2)});
  $('#sl1').setAttribute('aria-pressed',!pick.slot);$('#sl2').setAttribute('aria-pressed',!!pick.slot);$('#sl1 b').textContent=CH[pick.p1].name;$('#sl2 b').textContent=CH[pick.p2].name;
@@ -1291,7 +1290,7 @@ Object.assign(G.on,{
    else if(win){$('#ov-t').textContent='晉級';$('#ov-s').textContent=`第 ${pick.arc+1} 場獲勝，下一位對手是${CH[pick.list[pick.arc+1]].title}「${CH[pick.list[pick.arc+1]].name}」。`;nx.textContent='下一場';nx.onclick=()=>{pick.arc++;vsMatch(pick.p1,pick.list[pick.arc])}}
    else{$('#ov-t').textContent=w?'落敗':'平手';$('#ov-s').textContent=w?`${w.c.name}：「${w.c.say}」`:'兩人同時倒下，再打一次分勝負。';nx.textContent='重打這一場';nx.onclick=()=>vsMatch(pick.p1,pick.list[pick.arc])}}
   else if(m==='net'){const mine=w===G.fs[NET.me];$('#ov-t').textContent=w?(mine?'獲勝':'落敗'):'平手';$('#ov-s').textContent=w?`${w.c.name}：「${w.c.say}」`:'兩人勢均力敵，不如再來一場。';nx.textContent=NET.oAgain?'接受再戰':'再打一場';nx.onclick=netAgain}
-  else{$('#ov-t').textContent=w?(m==='two'?`玩家${w===me?'一':'二'}獲勝`:win?'獲勝':'落敗'):'平手';$('#ov-s').textContent=w?`${w.c.name}：「${w.c.say}」`:'兩人勢均力敵，不如再來一場。';nx.textContent='再打一場';nx.onclick=()=>vsMatch(pick.p1,pick.p2)}
+  else{$('#ov-t').textContent=w?(win?'獲勝':'落敗'):'平手';$('#ov-s').textContent=w?`${w.c.name}：「${w.c.say}」`:'兩人勢均力敵，不如再來一場。';nx.textContent='再打一場';nx.onclick=()=>vsMatch(pick.p1,pick.p2)}
   bdOver();sfx('ok');show('over')}
 });
 function pause(v,quiet){const nt=G.mode==='net';G.paused=v&&!nt;$('#pausebox h2').textContent=nt?'選單':'暫停';$('#bAgain').style.display=$('#bPick').style.display=nt?'none':'';$('#pausebox').classList.toggle('on',v);if(v){clearKeys();fillMoves();if(!quiet&&!touchMode)$('#bGo').focus()}}

@@ -38,13 +38,13 @@ service cloud.firestore {
         && id.matches('^[a-f0-9]{16}-[0-9]{1,6}$') && id.split('-')[1] == string(d.score)
         && d.at == request.time;
     }
-    // 連擊榜
+    // 依連擊數
     match /fightScores/{id} {
       allow get: if true;
       allow list: if request.query.limit <= 100;
       allow create: if scoreOk(id, 20000, 999999);
     }
-    // 攻擊分數榜
+    // 依攻擊分數
     match /fightAttack/{id} {
       allow get: if true;
       allow list: if request.query.limit <= 100;
