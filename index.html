@@ -111,10 +111,11 @@ body:not([data-scr=fight]):not([data-scr=over]) :is(.combo,#say,#sup){display:no
 #wait{position:absolute;left:50%;top:calc(var(--ch)*.5);transform:translateX(-50%);background:var(--glass);border:1px solid var(--gold);padding:10px 18px;font-weight:900;display:none;white-space:nowrap;z-index:2}#wait.on{display:block}
 
 /* 排行榜 */
+.tabs .btn[aria-pressed=true]{border:2px solid var(--gold);color:#ffd25e}#bd-rule{font-size:14px;color:var(--mist)}
 #bd-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px}#bd-form p{grid-column:1/-1;font-size:14px;color:var(--mist)}
 .field{height:48px;border:1px solid var(--line);border-radius:6px;background:#05080e;padding:0 14px;font:900 18px/1 var(--body);color:#fff;user-select:text;-webkit-user-select:text}.field::placeholder{color:#7f8ea1}
 #bdmsg:empty,#ov-b:empty{display:none}#bdmsg{font-weight:900}#bdmsg.bad{color:#ff8c70}#ov-b{font-weight:900;color:#ffc27a}
-#bd-table{max-height:44vh;overflow-y:auto}#bd-table th{position:sticky;top:0;background:#1b2536}#bd-table td{font-variant-numeric:tabular-nums}#bd-list td:nth-child(4){font-weight:900;color:#ffd25e}#bd-list .me td{background:rgba(255,160,40,.2)}
+#bd-table{max-height:36vh;overflow-y:auto}#bd-table th{position:sticky;top:0;background:#1b2536}#bd-table td{font-variant-numeric:tabular-nums}#bd-list td:nth-child(4){font-weight:900;color:#ffd25e}#bd-list .me td{background:rgba(255,160,40,.2)}
 
 /* 對話框 */
 .card{background:linear-gradient(180deg,rgba(32,43,62,.95),rgba(9,13,20,.97));border:1px solid rgba(255,255,255,.28);border-top:3px solid var(--gold);border-radius:8px;padding:20px 24px;width:min(100%,640px);display:grid;gap:14px;box-shadow:0 18px 60px rgba(0,0,0,.6)}
@@ -176,11 +177,13 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px
   <div class="row"><button class="btn" id="bNetBack" data-back>回首頁</button></div></div></section>
 
  <section class="screen" id="s-board"><div class="card">
-  <h2>連擊排行榜</h2>
+  <h2>排行榜</h2>
+  <div class="row tabs"><button class="btn" id="bd-combo" aria-pressed="true">連擊榜</button><button class="btn" id="bd-atk" aria-pressed="false">攻擊分數榜</button></div>
+  <p id="bd-rule"></p>
   <p id="bd-best"></p>
   <div id="bd-form"><input id="bd-name" class="field" maxlength="8" autocomplete="off" spellcheck="false" aria-label="排行榜上的名字" placeholder="你的名字"><button class="btn go" id="bRankGo">登上排行榜</button><p>名字所有玩家都看得到，送出後不能改。</p></div>
   <p id="bdmsg" aria-live="polite"></p>
-  <div id="bd-table"><table><thead><tr><th>名次</th><th>玩家</th><th>角色</th><th>連擊</th><th>傷害</th></tr></thead><tbody id="bd-list"></tbody></table></div>
+  <div id="bd-table"><table><thead><tr id="bd-head"></tr></thead><tbody id="bd-list"></tbody></table></div>
   <div class="row"><button class="btn" id="bBoardBack" data-back data-first>返回</button></div></div></section>
 
  <section class="screen" id="s-help"><div class="card">
@@ -572,7 +575,7 @@ function think(f){
 /* ===== 6. 每格更新與回合流程 ===== */
 function newRound(){
  const[a,b]=G.fs;a.x=MID-165;b.x=MID+165;a.face=1;b.face=-1;G.shots=[];G.fx=[];G.time=60;G.sub=0;G.timer=0;G.phase='intro';G.zoom=1;G.stop=G.freeze=0;G.cam=MID;G.zoomOn=null;
- for(const f of G.fs){Object.assign(f,{hp:f.c.hp,y:0,vx:0,vy:0,st:'free',mv:null,t:0,combo:0,jug:0,inv:0,buf:{},hist:[],mem:{},crouch:false,chainPts:null,ghost:[],push:0});if(G.mode==='train')f.meter=100}
+ for(const f of G.fs){Object.assign(f,{hp:f.c.hp,y:0,vx:0,vy:0,st:'free',mv:null,t:0,combo:0,comboDmg:0,jug:0,inv:0,buf:{},hist:[],mem:{},crouch:false,chainPts:null,ghost:[],push:0});if(G.mode==='train')f.meter=100}
  emit('round',G.round);
 }
 function step(){
@@ -1034,45 +1037,55 @@ function music(){if(!AC||AC.state!=='running')return;if(nextT<AC.currentTime-.5)
   const b=NOTE(BASS[s>>3]-24);if(q%4!==1)tone('triangle',b,b,.12,.75,t,mGain);const n=LEAD[s];if(n!=null&&(stepN>>6)%4!==3){const f=NOTE(n+(((stepN>>6)%2)?12:0));tone('square',f*.985,f,.19,.17,t,mGain);tone('sawtooth',f*2.005,f*2,.13,.06,t,mGain)}}
   stepN++;nextT+=sp}}
 
-/* ===== 線上排行榜：依單次最高連擊排名，同連擊比傷害 =====
-   Firestore 的 fightScores/{玩家碼}-{分數}，只能新增，不能改或刪。分數＝連擊×10000＋傷害。
-   闖關、對戰電腦、連線對戰列入；練習場和同機雙人不列入，因為對手可以站著不動。 */
-const BD={cur:0,hero:'huo',back:'title',busy:false};
+/* ===== 線上排行榜：連擊榜、攻擊分數榜 =====
+   連擊榜 fightScores/{玩家碼}-{分數}：分數＝單次最高連擊×10000＋那次連擊的傷害。
+   攻擊分數榜 fightAttack/{玩家碼}-{分數}：單回合內，每一下的傷害×當時的連擊數，全部加起來，取最高的一回合。
+   兩邊都只能新增，不能改或刪。闖關、對戰電腦、連線對戰列入；練習場和同機雙人不列入，因為對手可以站著不動。 */
+const BOARDS={
+ combo:{col:'fightScores',key:'best',max:999999,text:s=>`${s/10000|0} 連擊，傷害 ${s%10000}`,none:'你還沒有連擊紀錄。去闖關、對戰電腦或連線對戰，打出 2 連擊以上就會記錄。',head:['連擊','傷害'],cells:s=>[(s/10000|0)+' 連擊',s%10000],rule:'依單次最高連擊排名，連擊相同時比傷害。'},
+ atk:{col:'fightAttack',key:'bestAtk',max:99999,text:s=>`攻擊分數 ${s}`,none:'你還沒有攻擊分數。去闖關、對戰電腦或連線對戰打一場就會記錄。',head:['攻擊分數'],cells:s=>[s],rule:'單回合內，每一下的傷害乘上當時的連擊數，加起來就是攻擊分數。'}};
+const KINDS=Object.keys(BOARDS);
+const BD={cur:{},kind:'combo',back:'title',busy:false,sum:0,last:0,req:0};
 const bdOn=()=>!!window.FIREBASE_CONFIG&&/^http/.test(location.protocol);
 const bdCounts=()=>G.mode==='arc'||G.mode==='cpu'||G.mode==='net';
 const bdMe=()=>G.fs[G.mode==='net'?NET.me:0];
 const bdPid=()=>{let p=store.get('pid','');if(!/^[a-f0-9]{16}$/.test(p)){p=[...crypto.getRandomValues(new Uint8Array(8))].map(v=>v.toString(16).padStart(2,'0')).join('');store.set('pid',p)}return p};
 const bdName=s=>[...String(s).replace(/[\p{C}\p{Z}]+/gu,' ').trim()].slice(0,8).join('');
-const bdBest=()=>store.get('best',null);
-function bdHit(f,n,d){if(!bdCounts()||f!==bdMe()||n<2)return;const s=Math.min(n,99)*10000+Math.min(d,9999);if(s>BD.cur){BD.cur=s;BD.hero=f.id}}
+const bdBest=k=>store.get(BOARDS[k].key,null);
+const bdReset=()=>{BD.cur={};BD.sum=BD.last=0},bdRound=()=>{BD.sum=BD.last=0};
+const bdTop=(k,s,f)=>{s=Math.min(s,BOARDS[k].max);if(s>(BD.cur[k]?.score||0))BD.cur[k]={score:s,hero:f.id}};
+function bdHit(f,n,d){if(!bdCounts()||f!==bdMe())return;BD.sum+=Math.max(0,d-(n>1?BD.last:0))*n;BD.last=d;bdTop('atk',Math.round(BD.sum),f);if(n>1)bdTop('combo',Math.min(n,99)*10000+Math.min(d,9999),f)}
 function bdOver(){
  const e=$('#ov-b'),b=$('#bRank');b.hidden=true;e.textContent='';if(!bdCounts())return;
- const n=BD.cur/10000|0,o=bdBest(),fresh=BD.cur>(o?.score||0);if(!n)return;
- if(!fresh){e.textContent=`本場最高 ${n} 連擊，你的紀錄是 ${o.score/10000|0} 連擊。`;return}
- store.set('best',{score:BD.cur,hero:BD.hero,sent:false});e.textContent=`本場最高 ${n} 連擊，刷新你的紀錄。`;if(!bdOn())return;
- if(store.get('name',''))bdSend().then(()=>{e.textContent=`本場最高 ${n} 連擊，新紀錄已登上排行榜。`},()=>{b.hidden=false});else b.hidden=false}
+ const T={combo:s=>`最高 ${s/10000|0} 連擊`,atk:s=>`攻擊分數 ${s}`},L=[];let fresh=null;
+ for(const k of KINDS){const c=BD.cur[k];if(!c)continue;const o=bdBest(k),up=c.score>(o?.score||0);if(up){store.set(BOARDS[k].key,{...c,sent:false});fresh??=k}L.push(T[k](c.score)+(up?'（新紀錄）':`（你的紀錄 ${k==='combo'?(o.score/10000|0)+' 連擊':o.score}）`))}
+ if(!L.length)return;const s='本場'+L.join('，')+'。';e.textContent=s;if(!fresh||!bdOn())return;BD.kind=fresh;
+ if(store.get('name',''))bdSendAll().then(()=>{e.textContent=s+'新紀錄已登上排行榜。'},()=>{b.hidden=false});else b.hidden=false}
 async function bdReq(path,body){let r;try{r=await fetch(fsBase()+path,{method:'POST',cache:'no-store',body:JSON.stringify(body)})}catch(e){throw Error('網路不通，請檢查網路後再試一次。')}
  if(r.ok)return r.json();const e=Error(r.status===403?'排行榜還沒有開通。':r.status===429?'排行榜今天的用量滿了，請明天再試。':'排行榜暫時沒有回應，請再試一次。');e.code=r.status;throw e}
-async function bdSend(){const b=bdBest(),name=bdName(store.get('name',''));if(!b||b.sent||!name)return;
- const doc=`projects/${window.FIREBASE_CONFIG.projectId}/databases/(default)/documents/fightScores/${bdPid()}-${b.score}`;
+async function bdSend(k){const b=bdBest(k),name=bdName(store.get('name',''));if(!b||b.sent||!name)return;
+ const doc=`projects/${window.FIREBASE_CONFIG.projectId}/databases/(default)/documents/${BOARDS[k].col}/${bdPid()}-${b.score}`;
  try{await bdReq(':commit',{writes:[{update:{name:doc,fields:{name:{stringValue:name},hero:{stringValue:b.hero},score:{integerValue:String(b.score)}}},currentDocument:{exists:false},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]})}catch(e){if(e.code!==409)throw e}
- const now=bdBest();if(now.score===b.score)store.set('best',{...now,sent:true})}
-async function bdLoad(){const d=await bdReq(':runQuery',{structuredQuery:{from:[{collectionId:'fightScores'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:100}}),seen={},L=[];
+ const now=bdBest(k);if(now.score===b.score)store.set(BOARDS[k].key,{...now,sent:true})}
+const bdSendAll=async()=>{const R=await Promise.allSettled(KINDS.map(bdSend)),x=R.find(r=>r.status==='rejected');if(x)throw x.reason};
+async function bdLoad(k){const d=await bdReq(':runQuery',{structuredQuery:{from:[{collectionId:BOARDS[k].col}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:100}}),seen={},L=[];
  for(const{document:x}of d){if(!x)continue;const pid=x.name.split('/').pop().split('-')[0];if(seen[pid])continue;seen[pid]=1;const f=x.fields;L.push({pid,name:bdName(f.name.stringValue),hero:CH[f.hero.stringValue]?.name||'',s:+f.score.integerValue})}return L}
 const bmsg=(t,bad)=>{const e=$('#bdmsg');e.textContent=t;e.className=bad?'bad':''};
-function bdMine(){const b=bdBest(),on=bdOn();$('#bd-best').textContent=b?`你的最高紀錄：${b.score/10000|0} 連擊，傷害 ${b.score%10000}`:'你還沒有紀錄。去闖關、對戰電腦或連線對戰，打出 2 連擊以上就會記錄。';$('#bd-form').hidden=!on||!b||b.sent}
-function bdDraw(L){const t=$('#bd-list');t.textContent='';const me=store.get('pid','');
- const row=(r,i)=>{const tr=document.createElement('tr');if(r.pid===me)tr.className='me';for(const v of[i+1,r.name,r.hero,(r.s/10000|0)+' 連擊',r.s%10000]){const td=document.createElement('td');td.textContent=v;tr.append(td)}t.append(tr)};
+function bdMine(){const k=BD.kind,o=BOARDS[k],b=bdBest(k);for(const x of KINDS)$('#bd-'+x).setAttribute('aria-pressed',x===k);$('#bd-rule').textContent=o.rule;$('#bd-best').textContent=b?'你的最高紀錄：'+o.text(b.score):o.none;$('#bd-form').hidden=!bdOn()||!b||b.sent}
+function bdDraw(L){const t=$('#bd-list'),o=BOARDS[BD.kind];t.textContent='';$('#bd-head').innerHTML=['名次','玩家','角色',...o.head].map(h=>`<th>${h}</th>`).join('');const me=store.get('pid','');
+ const row=(r,i)=>{const tr=document.createElement('tr');if(r.pid===me)tr.className='me';for(const v of[i+1,r.name,r.hero,...o.cells(r.s)]){const td=document.createElement('td');td.textContent=v;tr.append(td)}t.append(tr)};
  L.slice(0,20).forEach(row);const i=L.findIndex(r=>r.pid===me);if(i>=20)row(L[i],i);$('#bd-table').hidden=!L.length}
-async function openBoard(from){BD.back=from==='over'?'over':'title';$('#bd-name').value=store.get('name','');bdMine();$('#bd-table').hidden=true;show('board');
+function openBoard(from){BD.back=from==='over'?'over':'title';if(from!=='over')BD.kind='combo';$('#bd-name').value=store.get('name','');show('board');bdShow(BD.kind)}
+// 切換榜時，慢到的舊資料不要蓋掉新的榜
+async function bdShow(k){const q=++BD.req;BD.kind=k;bdMine();$('#bd-table').hidden=true;
  if(!bdOn())return bmsg('這個版本只記錄你自己的成績。請到遊戲網站看線上排行榜。');
- bmsg('正在讀取排行榜');try{await bdSend().catch(()=>{});bdMine();const L=await bdLoad();bdDraw(L);bmsg(L.length?'':'還沒有人上榜，你可以當第一個。')}catch(e){bmsg(e.message,1)}}
+ bmsg('正在讀取排行榜');try{await bdSend(k).catch(()=>{});const L=await bdLoad(k);if(q!==BD.req)return;bdMine();bdDraw(L);bmsg(L.length?'':'還沒有人上榜，你可以當第一個。')}catch(e){if(q===BD.req)bmsg(e.message,1)}}
 async function bdSubmit(){if(BD.busy)return;const n=bdName($('#bd-name').value);if(!n){bmsg('請先填名字，最多 8 個字。',1);$('#bd-name').focus();return}
- BD.busy=true;$('#bRankGo').disabled=true;store.set('name',n);bmsg('正在送出');
- try{await bdSend();bdMine();$('#bRank').hidden=true;const L=await bdLoad();bdDraw(L);const i=L.findIndex(r=>r.pid===bdPid());bmsg(i<0?'紀錄已送出，還沒進前 100 名。':`紀錄已送出，你是第 ${i+1} 名。`)}catch(e){bmsg(e.message,1)}
+ const k=BD.kind,q=++BD.req;BD.busy=true;$('#bRankGo').disabled=true;store.set('name',n);bmsg('正在送出');
+ try{const other=bdSend(KINDS.find(x=>x!==k)).catch(()=>{});await bdSend(k);await other;$('#bRank').hidden=KINDS.every(x=>bdBest(x)?.sent!==false);const L=await bdLoad(k);if(q===BD.req){bdMine();bdDraw(L);const i=L.findIndex(r=>r.pid===bdPid());bmsg(i<0?'紀錄已送出，還沒進前 100 名。':`紀錄已送出，你是第 ${i+1} 名。`)}}catch(e){if(q===BD.req)bmsg(e.message,1)}
  BD.busy=false;$('#bRankGo').disabled=false}
 function bdClose(){if(BD.back==='over'&&G.phase==='over')show('over');else title()}
-function bindBoard(){press('#bBoard',()=>openBoard('title'));press('#bRank',()=>openBoard('over'));press('#bRankGo',bdSubmit);press('#bBoardBack',bdClose);$('#bd-name').addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Enter')bdSubmit();if(e.key==='Escape')bdClose()})}
+function bindBoard(){press('#bBoard',()=>openBoard('title'));press('#bRank',()=>openBoard('over'));press('#bRankGo',bdSubmit);for(const k of KINDS)press('#bd-'+k,()=>bdShow(k));press('#bBoardBack',bdClose);$('#bd-name').addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Enter')bdSubmit();if(e.key==='Escape')bdClose()})}
 
 /* ===== 連線對戰 =====
    配對：Firestore 的 fightRooms/{代碼} 只用來交換一次連線資訊，連上後就刪除。
@@ -1255,7 +1268,7 @@ function begin(){
  if(pick.mode==='arc'){pick.list=IDS.filter(i=>i!==pick.p1&&i!=='jiang').sort(()=>rnd()-.5);pick.list.push(pick.p1==='jiang'?'huo':'jiang');if(pick.p1==='jiang')pick.list=['lan','niu','yun','huo'];pick.arc=0;return vsMatch(pick.p1,pick.list[0])}
  vsMatch(pick.p1,pick.p2)}
 function vsMatch(a,b){
- BD.cur=0;
+ bdReset();
  const m=pick.mode;G.mode=m;G.demo=false;G.quiet=false;G.stage=m==='arc'?pick.arc%3:pick.stage<0?rnd(3)|0:pick.stage;G.round=1;G.lvl=pick.lvl;
  const lv=m==='arc'?clamp(pick.lvl+(pick.arc>=2?1:0),0,2):pick.lvl;
  G.fs=[mkFighter(a,0,1,0),mkFighter(b,0,-1,a===b,m==='cpu'||m==='arc'?lv+1:0)];if(m==='train'){G.fs[1].dummy=1;G.dummy??='stand'}
@@ -1267,10 +1280,10 @@ function hudTick(){if(scr!=='fight'&&scr!=='over')return;G.fs.forEach((f,i)=>{co
 let sayT;function say(t,ms=1000,cls=''){const e=$('#say');e.textContent=t;e.className='';void e.offsetWidth;e.className='on '+cls+(t.length>3&&cls.includes('big')?' long':'');clearTimeout(sayT);sayT=setTimeout(()=>e.className='',ms)}
 const cmT=[];
 Object.assign(G.on,{
- round(n){if(G.demo)return;say(n>=3?'決勝回合':'第'+'一二'[n-1]+'回合',950)},go(){if(!G.demo){say('開打',650,'big');sfx('go')}},
+ round(n){if(G.demo)return;bdRound();say(n>=3?'決勝回合':'第'+'一二'[n-1]+'回合',950)},go(){if(!G.demo){say('開打',650,'big');sfx('go')}},
  ko(f,o){if(!G.demo)say(f.hp>=f.c.hp?'完美勝利':'擊倒',1500,'big red')},timeup(){say('時間到',1300,'big')},
  roundwin(w){if(!G.demo)say(w?w.c.name+'勝':'平手',1300)},
- combo(f,n,d){if(G.demo||n<2)return;bdHit(f,n,d);const i=G.fs.indexOf(f)+1,e=$('#c'+i);e.innerHTML=`<b>${n}</b>連擊<small>${d} 傷害</small>`;e.className='combo on';void e.offsetWidth;e.classList.add('pop');clearTimeout(cmT[i]);cmT[i]=setTimeout(()=>e.className='combo',1200)},
+ combo(f,n,d){if(G.demo)return;bdHit(f,n,d);if(n<2)return;const i=G.fs.indexOf(f)+1,e=$('#c'+i);e.innerHTML=`<b>${n}</b>連擊<small>${d} 傷害</small>`;e.className='combo on';void e.offsetWidth;e.classList.add('pop');clearTimeout(cmT[i]);cmT[i]=setTimeout(()=>e.className='combo',1200)},
  super(f,m){if(G.demo)return;const e=$('#sup');e.innerHTML=`<span>${m.n}</span>`;e.className=f===G.fs[0]?'on l':'on r';e.style.setProperty('--c',f.c.fx);setTimeout(()=>e.className='',900)},
  msg(t){if(!G.demo)say(t,600,'sm')},demo(){demo()},
  over(w){musicOn=false;const me=G.fs[0],m=pick.mode,win=w===me;const nx=$('#bNext');nx.disabled=false;
